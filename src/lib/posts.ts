@@ -145,6 +145,17 @@ export const posts = sortedPosts;
 export const postsInCategory = (slug: string): PostEntry[] =>
   sortedPosts.filter((post) => post.category === slug);
 
+const totalWords = sortedPosts.reduce((sum, post) => sum + post.wordCount, 0);
+const totalReadingMinutes = sortedPosts.reduce((sum, post) => sum + post.readingMinutes, 0);
+
+export const siteStats = {
+  postCount: sortedPosts.length,
+  categoryCount: categories.length,
+  totalWords,
+  totalWordsWan: (totalWords / 10000).toFixed(1),
+  totalReadingMinutes,
+};
+
 export function findPostByUrl(url: string): PostEntry | undefined {
   const normalized = url.endsWith("/") ? url : `${url}/`;
   return sortedPosts.find((post) => {

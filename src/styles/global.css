@@ -22,7 +22,16 @@
   --inline-code-border: rgb(42 38 35 / 0.08);
   --inline-code-text: #38332f;
   --shadow-card: 0 1px 2px rgb(34 31 28 / 0.03), 0 6px 20px -12px rgb(34 31 28 / 0.06);
-  --shadow-card-hover: 0 4px 12px rgb(34 31 28 / 0.05), 0 14px 28px -14px rgb(34 31 28 / 0.12);
+  --shadow-card-hover: 0 6px 16px rgb(34 31 28 / 0.06), 0 16px 32px -14px rgb(34 31 28 / 0.14);
+  --bg-glass: rgb(253 252 250 / 0.8);
+  --bg-ambient-glow: radial-gradient(ellipse 80% 420px at 50% -40px, rgb(214 118 68 / 0.12), transparent 72%);
+  --banner-filter: none;
+  --cat-rl-infra: #c25934;
+  --cat-inference: #b7791f;
+  --cat-agents: #3f7d58;
+  --cat-papers-algorithms: #3d6b99;
+  --cat-engineering: #7d5480;
+  --cat-notes: #8c6d53;
 }
 
 html.dark {
@@ -45,7 +54,16 @@ html.dark {
   --inline-code-border: rgb(255 255 255 / 0.09);
   --inline-code-text: #e8e1d9;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.25), 0 10px 26px -14px rgb(0 0 0 / 0.45);
-  --shadow-card-hover: 0 4px 14px rgb(0 0 0 / 0.35), 0 18px 34px -16px rgb(0 0 0 / 0.6);
+  --shadow-card-hover: 0 6px 18px rgb(0 0 0 / 0.4), 0 18px 34px -16px rgb(0 0 0 / 0.65);
+  --bg-glass: rgb(29 26 24 / 0.78);
+  --bg-ambient-glow: radial-gradient(ellipse 80% 420px at 50% -40px, rgb(224 122 82 / 0.14), transparent 72%);
+  --banner-filter: brightness(0.88) contrast(1.04);
+  --cat-rl-infra: #e07a52;
+  --cat-inference: #e5a94c;
+  --cat-agents: #6fb98b;
+  --cat-papers-algorithms: #75a9db;
+  --cat-engineering: #b889bc;
+  --cat-notes: #bfa084;
 }
 
 html {
@@ -69,7 +87,37 @@ html {
 body {
   min-height: 100vh;
   background-color: var(--bg-page);
+  background-image:
+    var(--bg-ambient-glow),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
   color: var(--text-primary);
+}
+
+.font-editorial {
+  font-family:
+    "Songti SC",
+    "STSong",
+    "Noto Serif SC",
+    "Source Han Serif SC",
+    Georgia,
+    "Times New Roman",
+    serif;
+}
+
+@keyframes pulseSoft {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.42;
+    transform: scale(1.25);
+  }
+}
+
+.pulse-dot {
+  animation: pulseSoft 2.4s ease-in-out infinite;
 }
 
 code,
@@ -106,7 +154,16 @@ kbd {
 .surface-card-interactive:hover {
   border-color: var(--border-strong);
   box-shadow: var(--shadow-card-hover);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+}
+
+.cat-badge {
+  color: var(--badge-color, var(--accent));
+  background-color: color-mix(in srgb, var(--badge-color, var(--accent)) 11%, transparent);
+}
+
+html.dark .cat-badge {
+  background-color: color-mix(in srgb, var(--badge-color, var(--accent)) 18%, transparent);
 }
 
 /* Warm article typography */
