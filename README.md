@@ -1,97 +1,57 @@
 # 阿斯巴盐的博客
 
-## 博客分类与发布
+> 理想伴星光，美梦与明天。记录 LLM 推理系统、RL 后训练基础设施、Agent 架构与算法推导中的思考与工程实践。
 
-实际发布的文章位于 `src/pages/posts/<分类>/`，博客分类页 `/blog/` 显示分类文件夹，
-`/blog/<分类>/` 显示该分类的文章，站点部署在根路径 `https://asparyame.github.io/`。
+- **在线阅读**：<https://asparyame.github.io/>
+- **RSS 订阅**：<https://asparyame.github.io/rss.xml>
 
-| 文件夹 | 页面分类 | 内容 |
-| --- | --- | --- |
-| `agents` | Agent 设计 | Agent 演进、Skills、仓库架构与上下文策略 |
-| `inference` | 推理系统 | Mini-SGLang 与推理框架解析 |
-| `papers-algorithms` | 论文与算法 | RMM 论文解析、REINFORCE 推导 |
-| `engineering` | 工程与基础设施 | App Infra 系列、SDK 开发 |
-| `notes` | 随笔 | 欢迎文章与个人记录 |
+---
 
-新增文章时，将 Markdown 文件放入对应文件夹，并使用以下 frontmatter：
+## 内容专栏
+
+文章按专题存放在 `src/pages/posts/<category>/` 目录下，与 `src/lib/categories.ts` 保持一一对应：
+
+| 目录 (`category`) | 专栏 | 内容方向 |
+| :--- | :--- | :--- |
+| `rl-infra` | RL Infra | 强化学习后训练基础设施：算法系统约束、Ray / veRL 控制面、Megatron 并行通信与实验分析 |
+| `inference` | 推理系统 | Mini-SGLang 等大模型推理引擎源码拆解与系统实现 |
+| `agents` | Agent 设计 | Agent 演进路线、Skills、仓库架构与上下文策略 |
+| `papers-algorithms` | 论文与算法 | 算法公式推导与论文阅读笔记 |
+| `engineering` | 工程与基础设施 | App Infra、SDK 设计与工程实践 |
+| `notes` | 随笔 | 学习之外的记录 |
+
+---
+
+## 写作约定
+
+新增文章时，在对应分类目录下新建 `.md` 文件并使用如下 Frontmatter：
 
 ```yaml
 ---
 layout: ../../../layouts/PostLayout.astro
-category: agents
+category: rl-infra
 title: 文章标题
-description: 文章简介
-date: 2026-9-11
+description: 一句话摘要
+date: 2026-12-13
+tags: [RL Infra, Ray] # 可选
 ---
 ```
 
-`category` 必须与文件夹名称一致。分类页会自动收录文章，Markdown 标题会自动生成可折叠大纲。
-新增分类时，在 `src/lib/categories.ts` 中添加名称、slug 和简介，再创建同名文章文件夹。
-文章地址为 `/posts/<分类>/<文件名>/`；`src/pages/posts/[slug].astro` 为旧地址
-`/posts/<文件名>/` 生成静态跳转页，因此不同分类中的文章文件名应保持唯一。
+- `category` 需与所在目录名一致；新增分类时在 `src/lib/categories.ts` 中注册并创建同名目录。
+- 文章访问路径为 `/posts/<category>/<slug>/`，`src/pages/posts/[slug].astro` 会自动为旧路径 `/posts/<slug>/` 生成跳转页，因此不同分类下的文件名建议保持唯一。
+- 正文支持 **KaTeX 数学公式**、**Mermaid 图表**、**GitHub Callouts**（`[!NOTE]` / `[!TIP]` / `[!WARNING]` 等）以及代码块一键复制。
 
-`src/content/blog/` 是初始模板的示例集合，不属于当前博客分类列表。
+---
 
-## 原始模板说明
+## 本地开发与部署
 
-```sh
-npm create astro@latest -- --template blog
+基于 **Astro** + **Tailwind CSS** 构建，支持本地全文搜索、目录滚动高亮、明暗主题切换与自动 RSS 生成。
+
+```bash
+npm install
+npm run dev      # 本地预览：http://localhost:4321
+npm run build    # 静态构建至 dist/
+npm run preview  # 预览构建产物
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
-
-Features:
-
-- ✅ Minimal styling (make it your own!)
-- ✅ 100/100 Lighthouse performance
-- ✅ SEO-friendly with canonical URLs and Open Graph data
-- ✅ Sitemap support
-- ✅ RSS Feed support
-- ✅ Markdown & MDX support
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-├── public/
-├── src/
-│   ├── assets/
-│   ├── components/
-│   ├── content/
-│   ├── layouts/
-│   └── pages/
-├── astro.config.mjs
-├── README.md
-├── package.json
-└── tsconfig.json
-```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-The `src/content/` directory contains "collections" of related Markdown and MDX documents. Use `getCollection()` to retrieve posts from `src/content/blog/`, and type-check your frontmatter using an optional schema. See [Astro's Content Collections docs](https://docs.astro.build/en/guides/content-collections/) to learn more.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Check out [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
-
-## Credit
-
-This theme is based off of the lovely [Bear Blog](https://github.com/HermanMartinus/bearblog/).
+推送到 `main` 分支后，由 `.github/workflows/deploy.yml` 通过 GitHub Actions 自动构建并部署至 GitHub Pages。
