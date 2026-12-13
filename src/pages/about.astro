@@ -1,0 +1,99 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { AUTHOR_BIO, AVATAR_PATH, GITHUB_URL, SITE_MOTTO, SITE_NAME } from "../consts";
+import { categories, categoryUrl } from "../lib/categories";
+import { postsInCategory } from "../lib/posts";
+import { withBase } from "../lib/urls";
+---
+
+<BaseLayout title="关于" description={`关于 ${SITE_NAME} —— ${SITE_MOTTO}`}>
+  <div class="mx-auto max-w-3xl space-y-8">
+    <section class="surface-card rounded-3xl p-6 sm:p-9">
+      <div class="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
+        <img
+          src={withBase(AVATAR_PATH)}
+          alt={`${SITE_NAME} 头像`}
+          class="h-20 w-20 shrink-0 rounded-full border-2 object-cover object-top shadow-sm"
+          style="border-color: var(--border-strong);"
+        />
+        <div class="space-y-1.5">
+          <p class="text-xs font-medium tracking-widest uppercase" style="color: var(--accent);">
+            About
+          </p>
+          <h1 class="text-2xl font-bold tracking-tight sm:text-3xl" style="color: var(--text-primary);">
+            你好，我是{SITE_NAME}
+          </h1>
+          <p class="text-sm font-medium" style="color: var(--text-secondary);">
+            「{SITE_MOTTO}」
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-7 space-y-5 text-sm leading-8 sm:text-base" style="color: var(--text-secondary);">
+        <p>{AUTHOR_BIO}</p>
+
+        <blockquote
+          class="rounded-r-xl border-l-3 px-4 py-3 text-sm leading-7"
+          style="border-color: var(--accent); background-color: var(--bg-surface-muted); color: var(--text-primary);"
+        >
+          技术本身没有温度，但使用和塑造技术的人有。研究更快的推理引擎、更稳的分布式训练与更可靠的 Agent，最终都是为了让工具更顺手、让人的表达与创造更自由。
+        </blockquote>
+
+        <p>
+          这个博客主要用来沉淀长周期的学习记录：从论文公式推导、开源框架源码拆解，到带真实 Profiling 数据的实验复盘。如果你在阅读中发现任何疏漏，或者对相关方向有想讨论的问题，欢迎在 GitHub 上交流。
+        </p>
+      </div>
+
+      <div class="mt-7 flex flex-wrap gap-3 border-t pt-6 text-xs font-medium" style="border-color: var(--border-subtle);">
+        <a
+          href={GITHUB_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-white transition"
+          style="background-color: var(--accent);"
+        >
+          访问 GitHub ↗
+        </a>
+        <a
+          href={withBase("rss.xml")}
+          class="inline-flex items-center gap-1.5 rounded-full border px-4 py-2 transition"
+          style="border-color: var(--border-subtle); background-color: var(--bg-surface-muted); color: var(--text-primary);"
+        >
+          订阅 RSS
+        </a>
+        <a
+          href={withBase("archive/")}
+          class="inline-flex items-center gap-1.5 rounded-full border px-4 py-2 transition"
+          style="border-color: var(--border-subtle); background-color: var(--bg-surface-muted); color: var(--text-primary);"
+        >
+          浏览全部文章
+        </a>
+      </div>
+    </section>
+
+    <section class="surface-card rounded-3xl p-6 sm:p-8">
+      <h2 class="text-lg font-semibold" style="color: var(--text-primary);">
+        这里在写些什么
+      </h2>
+      <div class="mt-4 grid gap-3 sm:grid-cols-2">
+        {categories.map((cat) => (
+          <a
+            href={categoryUrl(cat.slug)}
+            class="rounded-xl border p-4 transition-colors hover:border-[var(--accent)]"
+            style="border-color: var(--border-subtle); background-color: var(--bg-surface-muted);"
+          >
+            <div class="flex items-center justify-between text-sm font-semibold" style="color: var(--text-primary);">
+              <span>{cat.title}</span>
+              <span class="text-xs font-normal" style="color: var(--accent);">
+                {postsInCategory(cat.slug).length} 篇
+              </span>
+            </div>
+            <p class="mt-1.5 text-xs leading-5" style="color: var(--text-secondary);">
+              {cat.description}
+            </p>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

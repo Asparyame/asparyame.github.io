@@ -5,13 +5,12 @@ title: Mini-SGLang 解析（2）：初学者学习版
 description: 跟着一个批次读懂 Mini-SGLang，从 token 到 logits，再理解张量并行、模型创建与权重加载
 date: 2026-9-13
 ---
-# Mini-SGLang 解析（2）：初学者学习版
 
-在 [Mini-SGLang 解析（1）](/my-blog/posts/inference/minisgl_1/) 中，引擎执行了 `self.model.forward()`，随后根据返回的 logits 采样新 token。这次我们把这个调用展开，看看输入的 token 如何一步步变成下一个 token 的分数。
+在 [Mini-SGLang 解析（1）](/posts/inference/minisgl_1/) 中，引擎执行了 `self.model.forward()`，随后根据返回的 logits 采样新 token。这次我们把这个调用展开，看看输入的 token 如何一步步变成下一个 token 的分数。
 
 本文适合刚开始阅读推理框架源码的读者。只需要知道 Tensor 有形状、矩阵可以相乘，以及模型会重复执行多层计算。第一次阅读时，可以先读到第 7 节，走完单卡前向；再读后面的多卡执行与初始化。
 
-这是[原版解析（2）](/my-blog/posts/inference/minisgl_2/)的独立学习版，依据原文所对应的 Mini-SGLang 版本 `d0c2ecefca4ade346fb11d0d4ef1191ae73efdbc` 整理。源码路径均相对于 Mini-SGLang 项目根目录；标为“示意”的代码只用于解释数据流，完整字段、实现边界与更多细节可回到原文查阅。
+这是[原版解析（2）](/posts/inference/minisgl_2/)的独立学习版，依据原文所对应的 Mini-SGLang 版本 `d0c2ecefca4ade346fb11d0d4ef1191ae73efdbc` 整理。源码路径均相对于 Mini-SGLang 项目根目录；标为“示意”的代码只用于解释数据流，完整字段、实现边界与更多细节可回到原文查阅。
 
 ## 1. 先明确：模型这一轮要完成什么
 
@@ -200,7 +199,7 @@ RoPE 根据 token 在请求中的位置旋转 Q、K 的分量，使后续匹配�
 
 这解释了为什么 Decode 可以只输入最新 token：前面位置的 K、V 已经保存在缓存里，本轮 Query 仍然可以使用历史信息。Attention 访问的历史长度可能远大于本轮输入行数。
 
-缓存页在调度器准备批次时分配。有关页表和缓存生命周期，可以继续读 [Mini-SGLang 解析（4）](/my-blog/posts/inference/minisgl_4/)。
+缓存页在调度器准备批次时分配。有关页表和缓存生命周期，可以继续读 [Mini-SGLang 解析（4）](/posts/inference/minisgl_4/)。
 
 ### 5.4. O 投影把结果送回残差流
 
@@ -439,4 +438,4 @@ MLP 的 gate/up 同样按 `[gate, up]` 合并。O/down 投影则切分输入特�
 | 9 | `models/config.py`、`register.py`、`__init__.py` | 配置如何变成具体模型对象？ |
 | 10 | `layers/base.py` 与 `models/weight.py` | 权重文件怎样对应模型属性和局部形状？ |
 
-阅读后可以用三个问题检查理解：为什么五行 Prefill 输入只需要两行 logits？为什么 Decoder 要同时返回 `x` 和 `residual`？为什么 QKV 权重要先分片再合并？分别能从输出位置、延迟残差相加和多卡分工解释清楚，就可以继续深入[原版解析（2）](/my-blog/posts/inference/minisgl_2/)中的配置细节、RoPE 缩放和加载边界了。
+阅读后可以用三个问题检查理解：为什么五行 Prefill 输入只需要两行 logits？为什么 Decoder 要同时返回 `x` 和 `residual`？为什么 QKV 权重要先分片再合并？分别能从输出位置、延迟残差相加和多卡分工解释清楚，就可以继续深入[原版解析（2）](/posts/inference/minisgl_2/)中的配置细节、RoPE 缩放和加载边界了。

@@ -1,64 +1,198 @@
 ---
 import type { MarkdownHeading } from "astro";
-import OutlineItems from "./OutlineItems.astro";
 
 interface Props {
   headings: MarkdownHeading[];
 }
 
 const { headings } = Astro.props;
-interface HeadingNode extends MarkdownHeading {
-  children: HeadingNode[];
-}
-const items: HeadingNode[] = [];
-const parents: HeadingNode[] = [];
-for (const heading of headings) {
-  const node: HeadingNode = { ...heading, children: [] };
-  while (parents.length && parents[parents.length - 1].depth >= node.depth) {
-    parents.pop();
-  }
-  const parent = parents[parents.length - 1];
-  (parent ? parent.children : items).push(node);
-  parents.push(node);
-}
+const visibleHeadings = headings.filter((h) => h.depth >= 1 && h.depth <= 3);
+const minDepth = visibleHeadings.reduce((min, h) => Math.min(min, h.depth), 3);
 ---
 
-{headings.length > 0 && (
-  <aside class="post-outline">
-    <details open>
-      <summary aria-label="展开或折叠文章大纲"></summary>
-      <nav aria-label="文章大纲">
-        <OutlineItems items={items} />
+{visibleHeadings.length > 0 && (
+  <aside class="toc-container" aria-label="文章目录">
+    <details open class="toc-details">
+      <summary class="toc-summary">
+        <span>目录</span>
+        <span class="toc-chevron" aria-hidden="true">▾</span>
+      </summary>
+      <nav class="toc-nav">
+        <ul class="toc-list">
+          {visibleHeadings.map((heading) => {
+            const level = Math.max(0, heading.depth - minDepth);
+            return (
+              <li>
+                <a
+                  href={`#${encodeURIComponent(heading.slug)}`}
+                  data-toc-link={heading.slug}
+                  class="toc-link"
+                  style={`padding-left: ${0.8 + level * 0.65}rem;`}
+                >
+                  {heading.text}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
       </nav>
     </details>
   </aside>
 )}
 
 <style>
-  .post-outline {
+  .toc-container {
     min-width: 0;
-    margin-bottom: 1.5rem;
-    padding: 1rem;
-    border: 1px solid rgb(255 255 255 / 0.4);
-    border-radius: 1rem;
-    background: rgb(255 255 255 / 0.9);
-    color: #3f3f46;
-    backdrop-filter: blur(12px);
   }
-  summary { cursor: pointer; font-weight: 600; color: #18181b; }
-  nav {
-    max-height: 60vh;
-    overflow-y: auto;
+
+  .toc-details {
+    border-radius: 1rem;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    padding: 0.9rem 1rem;
+  }
+
+  .toc-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    list-style: none;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--text-primary);
+  }
+
+  .toc-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .toc-details:not([open]) .toc-chevron {
+    transform: rotate(-90deg);
+  }
+
+  .toc-chevron {
+    transition: transform 150ms ease;
+    color: var(--text-muted);
+  }
+
+  .toc-nav {
     margin-top: 0.75rem;
+    max-height: 45vh;
+    overflow-y: auto;
     scrollbar-width: thin;
   }
+
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid var(--border-subtle);
+  }
+
+  .toc-link {
+    display: block;
+    margin-left: -1px;
+    border-left: 2px solid transparent;
+    padding-top: 0.32rem;
+    padding-bottom: 0.32rem;
+    padding-right: 0.4rem;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+  }
+
+  .toc-link:hover {
+    color: var(--text-primary);
+  }
+
+  .toc-link[data-active="true"] {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    font-weight: 500;
+  }
+
   @media (min-width: 1280px) {
-    .post-outline {
+    .toc-container {
       position: sticky;
-      top: 1.5rem;
+      top: 5.5rem;
       align-self: start;
-      margin-bottom: 0;
     }
-    nav { max-height: calc(100vh - 8rem); }
+
+    .toc-details {
+      border: none;
+      background: transparent;
+      padding: 0.25rem 0;
+    }
+
+    .toc-chevron {
+      display: none;
+    }
+
+    .toc-nav {
+      max-height: calc(100vh - 9rem);
+    }
   }
 </style>
+
+<script>
+  const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]"));
+  if (tocLinks.length > 0) {
+    const slugToLink = new Map<string, HTMLAnchorElement>();
+    const headingEls: HTMLElement[] = [];
+
+    for (const link of tocLinks) {
+      const slug = link.dataset.tocLink;
+      if (!slug) continue;
+      slugToLink.set(slug, link);
+      const el = document.getElementById(slug);
+      if (el) headingEls.push(el);
+    }
+
+    const setActive = (slug: string) => {
+      tocLinks.forEach((l) => {
+        l.dataset.active = String(l.dataset.tocLink === slug);
+      });
+    };
+
+    if (headingEls.length > 0) {
+      setActive(headingEls[0].id);
+
+      let ticking = false;
+      const updateActiveHeading = () => {
+        ticking = false;
+        const atBottom =
+          window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+        if (atBottom) {
+          setActive(headingEls[headingEls.length - 1].id);
+          return;
+        }
+        const offset = Math.max(160, Math.round(window.innerHeight * 0.28));
+        let current = headingEls[0].id;
+        for (const el of headingEls) {
+          if (el.getBoundingClientRect().top <= offset) {
+            current = el.id;
+          } else {
+            break;
+          }
+        }
+        setActive(current);
+      };
+
+      window.addEventListener(
+        "scroll",
+        () => {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(updateActiveHeading);
+          }
+        },
+        { passive: true },
+      );
+    }
+  }
+</script>

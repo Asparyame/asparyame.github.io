@@ -5,11 +5,10 @@ title: Mini-SGLang 解析（4）
 description: 解析 Mini-SGLang 的 KV Cache 存储、分页分配与 Radix 前缀复用
 date: 2026-9-12
 ---
-# Mini-SGLang 解析（4）
 
 ## 1. 概述
 
-在 [Mini-SGLang 解析（1）](/my-blog/posts/inference/minisgl_1/) 中，我们介绍了 `Req`、`Batch`、`Context` 和 `Engine`。其中，`cached_len` 记录请求已经计算好的 KV 长度，`page_table` 记录 token 对应的缓存位置，`batch.out_loc` 告诉模型将本轮的 K、V 写到哪里。
+在 [Mini-SGLang 解析（1）](/posts/inference/minisgl_1/) 中，我们介绍了 `Req`、`Batch`、`Context` 和 `Engine`。其中，`cached_len` 记录请求已经计算好的 KV 长度，`page_table` 记录 token 对应的缓存位置，`batch.out_loc` 告诉模型将本轮的 K、V 写到哪里。
 
 这篇博客继续沿着这条调用链，解析 KV Cache 如何存储、分配、共享和回收。正文依据本地 Mini-SGLang 源码，版本为 `d0c2ecefca4ade346fb11d0d4ef1191ae73efdbc`；下面的文件路径均相对于该项目根目录。
 

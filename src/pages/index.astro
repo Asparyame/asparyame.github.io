@@ -1,40 +1,165 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-const base = import.meta.env.BASE_URL;
-
-const withBase = (path = "") =>
-  `${base.replace(/\/$/, "")}/${path.replace(/^\/+/, "")}`;
+import PostCard from "../components/PostCard.astro";
+import { AVATAR_PATH, BANNER_PATH, GITHUB_URL, SITE_TITLE } from "../consts";
+import { categories } from "../lib/categories";
+import { postsInCategory, sortedPosts } from "../lib/posts";
+import { withBase } from "../lib/urls";
 ---
 
-<BaseLayout title="首页">
-  <section class="space-y-6 text-center">
-    <p class="text-sm uppercase tracking-[0.35em] text-zinc-500">
-      Astro + Tailwind
-    </p>
+<BaseLayout>
+  <div class="space-y-8">
+    <!-- Warm Atmospheric Hero Card -->
+    <section class="surface-card overflow-hidden rounded-3xl">
+      <div class="relative h-[320px] w-full overflow-hidden sm:h-[410px] md:h-[460px]">
+        <img
+          src={withBase(BANNER_PATH)}
+          alt="秋日暖阳与溪水插画横幅"
+          class="h-full w-full object-cover object-[center_26%]"
+        />
+        <div
+          class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/25 to-transparent"
+          aria-hidden="true"
+        ></div>
+      </div>
 
-    <h1 class="text-4xl font-bold leading-tight md:text-6xl">
-      欢迎来到我的博客
-    </h1>
+      <div class="relative px-6 pt-4 pb-6 sm:px-8 sm:pt-5 sm:pb-7">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div class="flex items-end gap-4 sm:gap-5">
+            <img
+              src={withBase(AVATAR_PATH)}
+              alt="阿斯巴盐头像"
+              class="-mt-14 h-20 w-20 shrink-0 rounded-full border-4 object-cover object-top shadow-md sm:-mt-16 sm:h-24 sm:w-24"
+              style="border-color: var(--bg-surface);"
+            />
+            <div class="space-y-1 pb-0.5">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h1 class="text-2xl font-bold tracking-tight sm:text-3xl" style="color: var(--text-primary);">
+                  {SITE_TITLE}
+                </h1>
+                <span
+                  class="rounded-full px-2.5 py-0.5 text-xs font-medium"
+                  style="background-color: var(--accent-soft); color: var(--accent);"
+                >
+                  {sortedPosts.length} 篇文章
+                </span>
+              </div>
+              <p class="max-w-xl text-sm leading-6 sm:text-[15px]" style="color: var(--text-secondary);">
+                理想伴星光，美梦与明天 · 记录 LLM 推理、RL Infra 与 Agent 系统实践
+              </p>
+            </div>
+          </div>
 
-    <p class="mx-auto max-w-2xl text-base leading-8 text-zinc-700 md:text-lg">
-      从 Agent 设计与大模型推理，到论文阅读、算法推导和工程实践，
-      在这里记录学习中的理解、尝试与反思。
-      我会把这里做成一个真正属于自己的地方
-    </p>
+          <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              style="border-color: var(--border-subtle); background-color: var(--bg-surface-muted); color: var(--text-primary);"
+            >
+              GitHub ↗
+            </a>
+            <a
+              href={withBase("about/")}
+              class="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              style="border-color: var(--border-subtle); background-color: var(--bg-surface-muted); color: var(--text-primary);"
+            >
+              关于我
+            </a>
+            <a
+              href={withBase("rss.xml")}
+              class="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              style="border-color: var(--border-subtle); background-color: var(--bg-surface-muted); color: var(--text-primary);"
+            >
+              RSS
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
 
-	<img
-      src={withBase("images/nanami.jpg")}
-      alt="Cover picture"
-      class="mx-auto w-full max-w-2xl rounded-3xl shadow-xl"
-    />
+    <!-- Category Filter Strip -->
+    <section aria-label="分类筛选" class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="按分类筛选文章">
+        <button
+          type="button"
+          data-filter="all"
+          aria-pressed="true"
+          class="filter-pill filter-pill-active rounded-full border px-3.5 py-1.5 text-xs font-medium transition cursor-pointer"
+        >
+          全部 <span class="ml-0.5 opacity-75">{sortedPosts.length}</span>
+        </button>
+        {categories.map((cat) => (
+          <button
+            type="button"
+            data-filter={cat.slug}
+            aria-pressed="false"
+            class="filter-pill rounded-full border px-3.5 py-1.5 text-xs font-medium transition cursor-pointer"
+          >
+            {cat.title} <span class="ml-0.5 opacity-65">{postsInCategory(cat.slug).length}</span>
+          </button>
+        ))}
+      </div>
 
-    <div class="pt-4">
       <a
-        href={withBase("blog/")}
-        class="inline-block rounded-full bg-zinc-900 px-6 py-3 text-sm font-medium text-white transition hover:scale-[1.02] hover:bg-black"
+        href={withBase("archive/")}
+        class="text-xs font-medium transition-colors hover:underline"
+        style="color: var(--text-muted);"
       >
-        查看文章
+        时间线归档 →
       </a>
-    </div>
-  </section>
+    </section>
+
+    <!-- Posts Feed -->
+    <section aria-label="文章列表" class="space-y-4">
+      <div class="grid gap-4">
+        {sortedPosts.map((post) => (
+          <PostCard post={post} />
+        ))}
+      </div>
+    </section>
+  </div>
 </BaseLayout>
+
+<style>
+  .filter-pill {
+    background-color: var(--bg-surface);
+    border-color: var(--border-subtle);
+    color: var(--text-secondary);
+  }
+  .filter-pill:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+  }
+  .filter-pill-active {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+  .filter-pill-active:hover {
+    background-color: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: #ffffff;
+  }
+</style>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-filter]");
+  const cards = document.querySelectorAll<HTMLElement>("[data-post-card]");
+
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const selected = btn.dataset.filter ?? "all";
+      buttons.forEach((b) => {
+        const isActive = b === btn;
+        b.classList.toggle("filter-pill-active", isActive);
+        b.setAttribute("aria-pressed", String(isActive));
+      });
+      cards.forEach((card) => {
+        const match = selected === "all" || card.dataset.category === selected;
+        card.classList.toggle("hidden", !match);
+      });
+    });
+  });
+</script>

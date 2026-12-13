@@ -1,0 +1,38 @@
+---
+import { GITHUB_URL, SITE_MOTTO, SITE_NAME } from "../consts";
+import { withBase } from "../lib/urls";
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-16 border-t" style="border-color: var(--border-subtle);">
+  <div class="mx-auto flex max-w-5xl flex-col items-start justify-between gap-4 px-5 py-8 text-sm sm:flex-row sm:items-center md:px-8">
+    <div class="space-y-1">
+      <p class="font-medium" style="color: var(--text-primary);">
+        {SITE_NAME} · <span class="font-normal" style="color: var(--text-secondary);">{SITE_MOTTO}</span>
+      </p>
+      <p class="text-xs" style="color: var(--text-muted);">
+        © {year} {SITE_NAME}. Built with Astro.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-4 text-xs" style="color: var(--text-secondary);">
+      <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" class="transition-colors hover:underline">
+        GitHub
+      </a>
+      <a href={withBase("rss.xml")} class="transition-colors hover:underline">
+        RSS
+      </a>
+      <a href={withBase("about/")} class="transition-colors hover:underline">
+        关于
+      </a>
+      <button
+        type="button"
+        onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+        class="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 transition-colors cursor-pointer"
+        style="border-color: var(--border-subtle); background-color: var(--bg-surface);"
+      >
+        回到顶部 ↑
+      </button>
+    </div>
+  </div>
+</footer>

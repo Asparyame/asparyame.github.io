@@ -5,11 +5,10 @@ title: Mini-SGLang 解析（3）
 description: 解析 Mini-SGLang 的请求调度、分块 Prefill、Decode 与重叠执行
 date: 2026-9-16
 ---
-# Mini-SGLang 解析（3）
 
 ## 1. 概述
 
-在 [Mini-SGLang 解析（1）](/my-blog/posts/inference/minisgl_1/) 中，我们介绍了 `Req`、`Batch` 与 `Engine`，但没有完整展开调度器如何把外部请求变成模型能够执行的批次。这篇博客沿着调度循环继续分析：新请求如何进入等待队列，Prefill 和 Decode 如何选择，请求状态如何推进，以及 CPU 调度工作如何与 GPU 计算重叠。
+在 [Mini-SGLang 解析（1）](/posts/inference/minisgl_1/) 中，我们介绍了 `Req`、`Batch` 与 `Engine`，但没有完整展开调度器如何把外部请求变成模型能够执行的批次。这篇博客沿着调度循环继续分析：新请求如何进入等待队列，Prefill 和 Decode 如何选择，请求状态如何推进，以及 CPU 调度工作如何与 GPU 计算重叠。
 
 本文依据本地 Mini-SGLang 源码，版本为 `d0c2ecefca4ade346fb11d0d4ef1191ae73efdbc`。下面的源码路径均相对于项目根目录。
 
@@ -402,7 +401,7 @@ self.cache_manager.cache_req(req, finished=True)
 
 归还表行与处理 KV Cache 是两个动作。`cache_req()` 会把可缓存前缀插入前缀缓存，解除旧句柄的锁，并按请求是否结束决定哪些尾部页可立即回收。
 
-结果处理被包在 `lazy_free_region()` 中，使一组请求的缓存变更延迟合并，避免逐个释放时重复维护空闲页结构。KV Cache 的具体页分配、Radix Tree 插入和淘汰过程见 [Mini-SGLang 解析（4）](/my-blog/posts/inference/minisgl_4/)。
+结果处理被包在 `lazy_free_region()` 中，使一组请求的缓存变更延迟合并，避免逐个释放时重复维护空闲页结构。KV Cache 的具体页分配、Radix Tree 插入和淘汰过程见 [Mini-SGLang 解析（4）](/posts/inference/minisgl_4/)。
 
 ## 9. 普通循环与重叠循环
 
@@ -495,4 +494,4 @@ return ongoing_data
 
 批次确定后，调度器分配缓存页，生成逻辑位置与二维索引，从设备侧 `token_pool` 取出本轮输入，并让引擎完成模型前向和采样。下一 token 立即写回 GPU 表供后续 Decode 使用，CPU 副本则用于流式返回、EOS 判断和资源回收。
 
-普通模式串行完成这些步骤；重叠模式先提交下一批计算，再处理上一批结果，以隐藏 CPU 调度开销。至此，[第 1 篇](/my-blog/posts/inference/minisgl_1/) 中 Engine 两侧缺失的调度链路就完整连接起来了：外部消息经过动态组批成为 `Batch`，模型输出又经过状态更新与回收变回流式响应。
+普通模式串行完成这些步骤；重叠模式先提交下一批计算，再处理上一批结果，以隐藏 CPU 调度开销。至此，[第 1 篇](/posts/inference/minisgl_1/) 中 Engine 两侧缺失的调度链路就完整连接起来了：外部消息经过动态组批成为 `Batch`，模型输出又经过状态更新与回收变回流式响应。

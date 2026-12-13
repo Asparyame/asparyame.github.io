@@ -1,26 +1,67 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { categories, categoryUrl } from "../lib/categories";
-import { postsInCategory } from "../lib/posts";
+import { postsInCategory, sortedPosts } from "../lib/posts";
 ---
 
-<BaseLayout title="博客分类">
+<BaseLayout title="分类" description="按专题浏览阿斯巴盐的博客文章。">
   <section class="space-y-8">
+    <header class="space-y-2">
+      <p class="text-xs font-medium tracking-widest uppercase" style="color: var(--accent);">
+        Topics
+      </p>
+      <h1 class="text-3xl font-bold tracking-tight" style="color: var(--text-primary);">
+        专题分类
+      </h1>
+      <p class="text-sm leading-6" style="color: var(--text-secondary);">
+        共 {categories.length} 个专题、{sortedPosts.length} 篇文章，按知识领域整理。
+      </p>
+    </header>
+
     <ul class="grid gap-4 sm:grid-cols-2">
-      {categories.map((category) => (
-        <li>
-          <a href={categoryUrl(category.slug)} class="block h-full rounded-2xl border border-white/40 bg-white/50 p-5 transition hover:bg-white/75 focus-visible:outline-2 focus-visible:outline-blue-700">
-            <div class="flex items-center gap-3">
-              <svg aria-hidden="true" class="h-6 w-6 shrink-0 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                <path d="M3 7V5a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7Z" />
-              </svg>
-              <h2 class="text-xl font-semibold text-zinc-900">{category.title}</h2>
-            </div>
-            <p class="mt-3 text-sm leading-6 text-zinc-600">{category.description}</p>
-            <p class="mt-4 text-sm text-zinc-700">{postsInCategory(category.slug).length} 篇文章 →</p>
-          </a>
-        </li>
-      ))}
+      {categories.map((category) => {
+        const list = postsInCategory(category.slug);
+        const latest = list[0];
+        return (
+          <li>
+            <a
+              href={categoryUrl(category.slug)}
+              class="surface-card-interactive group flex h-full flex-col justify-between rounded-2xl p-6"
+            >
+              <div>
+                <div class="flex items-center justify-between gap-3">
+                  <h2
+                    class="text-xl font-semibold transition-colors group-hover:text-[var(--accent)]"
+                    style="color: var(--text-primary);"
+                  >
+                    {category.title}
+                  </h2>
+                  <span
+                    class="rounded-full px-2.5 py-0.5 text-xs font-medium"
+                    style="background-color: var(--accent-soft); color: var(--accent);"
+                  >
+                    {list.length} 篇
+                  </span>
+                </div>
+                <p class="mt-2.5 text-sm leading-6" style="color: var(--text-secondary);">
+                  {category.description}
+                </p>
+              </div>
+
+              {latest && (
+                <div
+                  class="mt-5 border-t pt-3.5 text-xs"
+                  style="border-color: var(--border-subtle); color: var(--text-muted);"
+                >
+                  <span class="font-mono">{latest.dateText}</span>
+                  <span class="mx-1.5">·</span>
+                  <span class="line-clamp-1 inline">{latest.title}</span>
+                </div>
+              )}
+            </a>
+          </li>
+        );
+      })}
     </ul>
   </section>
 </BaseLayout>

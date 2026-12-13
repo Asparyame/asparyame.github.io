@@ -9,4 +9,4 @@ date: 2026-4-10
 
 希望我的博客能给到大家帮助。
 
-![七海千秋](/my-blog//images/nanami.jpg)
+![七海千秋](/images/nanami.jpg)

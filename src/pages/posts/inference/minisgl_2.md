@@ -5,11 +5,10 @@ title: Mini-SGLang 解析（2）
 description: 解析 Mini-SGLang 的模型结构、基础算子、张量并行与权重加载
 date: 2026-9-12
 ---
-# Mini-SGLang 解析（2）
 
 ## 1. 概述
 
-在 [Mini-SGLang 解析（1）](/my-blog/posts/inference/minisgl_1/) 中，我们介绍了推理的基本流程：引擎创建模型并加载权重，调度器准备 `Batch`，然后引擎在批次上下文中执行 `self.model.forward()`，取得 logits 并采样。
+在 [Mini-SGLang 解析（1）](/posts/inference/minisgl_1/) 中，我们介绍了推理的基本流程：引擎创建模型并加载权重，调度器准备 `Batch`，然后引擎在批次上下文中执行 `self.model.forward()`，取得 logits 并采样。
 
 这篇博客继续分析模型内部发生了什么。从模型配置与注册入口开始，沿着 Embedding、Decoder Layer、Attention、MLP 和 LM Head 的顺序阅读源码，最后解释 checkpoint 如何转换成这些层实际使用的权重。
 
@@ -466,7 +465,7 @@ return o.view(-1, self.qo_attn_dim)
 
 KV 写入则使用 `batch.out_loc`。每层的 `layer_id` 指定写入缓存池的哪一层，相同 token 在各层使用相同槽位编号，但保存不同层的 K、V。
 
-后端写入本轮 K、V 后，再结合历史 KV 计算输出。模型层不负责申请页，页分配发生在调度器准备批次时；相关存储与生命周期细节见 [Mini-SGLang 解析（4）](/my-blog/posts/inference/minisgl_4/)。
+后端写入本轮 K、V 后，再结合历史 KV 计算输出。模型层不负责申请页，页分配发生在调度器准备批次时；相关存储与生命周期细节见 [Mini-SGLang 解析（4）](/posts/inference/minisgl_4/)。
 
 ## 8. rotary.py：RoPE 的预计算与复用
 

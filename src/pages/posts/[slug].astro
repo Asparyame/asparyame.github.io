@@ -1,11 +1,11 @@
 ---
-import { posts } from "../../lib/posts";
+import { sortedPosts } from "../../lib/posts";
 
 // Preserve previously shared URLs after moving articles into category folders.
 export function getStaticPaths() {
-  return posts.map((post) => ({
-    params: { slug: post.file.split("/").pop()!.replace(/\.md$/, "") },
-    props: { destination: post.url! },
+  return sortedPosts.map((post) => ({
+    params: { slug: post.slug },
+    props: { destination: post.url },
   }));
 }
 

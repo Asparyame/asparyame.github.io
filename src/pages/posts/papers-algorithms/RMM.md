@@ -29,16 +29,16 @@ date: 2026-4-11
 - **LLM**：结合 Reranker 的结果生成回答，同时在 Reranker 的训练中充当在线反馈的来源。
 
 以上工作流可由下图辅助理解：
-![workflow](/my-blog//images/RMM/workflow.png)
+![workflow](/images/RMM/workflow.png)
 
 ### 2.1. Prospective Reflection
 如前文所述，Prospective Reflection 负责将对话转换为基于话题的记忆。该过程包含两个步骤，即 **记忆提取（Memory extraction）** 与 **记忆更新（Memory update）**。在记忆提取阶段，作者使用大模型将完整对话转化为对话片段及其话题总结，从而构建前文提到的记忆元组；在记忆更新阶段，作者会基于新生成的记忆检索 Memory bank，若发现高度相似的已有记忆则进行合并，否则新增一条记忆。下图展示了 Prospective Reflection 的工作流示意：
-![Prospective Reflection](/my-blog//images/RMM/prospective.png)
+![Prospective Reflection](/images/RMM/prospective.png)
 **个人理解**：该过程实际上是将冗杂、噪声较多的原始对话压缩为语义更清晰的话题总结，因此会更利于后续的 RAG 检索。
 
 ### 2.2. Retrospective Reflection
 在检索阶段，使用固定的检索器（这里本质上是密集检索器，也可以简单理解为编码器）往往难以很好适应多样化文本。而如果根据对话内容持续对检索器做微调，一方面计算开销较大，另一方面也容易引发灾难性遗忘。因此，本文引入了一种轻量化的重排序器（Reranker），用于对检索器返回的 Top-K 结果重新排序，输出更相关的 Top-M 结果，并基于大模型对记忆的实际使用情况对自身进行更新。
-![Retrospective Reflection](/my-blog//images/RMM/retrospective.png)
+![Retrospective Reflection](/images/RMM/retrospective.png)
 在通过检索器获得编码及 Top-K 结果后，作者使用带残差的线性层对原始 query 与 memory 的编码进行线性变换。假设 query 的编码为 $q$，第 $i$ 条 memory 的编码为 $m_i$，则计算过程为
 $$
 q^{,} = q + W_qq, m^,_i = m_i + W_mm_i

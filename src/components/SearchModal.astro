@@ -1,0 +1,224 @@
+---
+import { withBase } from "../lib/urls";
+const searchIndexUrl = withBase("search-index.json");
+---
+
+<div
+  id="search-modal"
+  data-index-url={searchIndexUrl}
+  class="fixed inset-0 z-50 hidden items-start justify-center bg-black/45 px-4 pt-[12vh] backdrop-blur-xs"
+  role="dialog"
+  aria-modal="true"
+  aria-label="站内搜索"
+>
+  <div
+    class="w-full max-w-xl overflow-hidden rounded-2xl border shadow-2xl"
+    style="background-color: var(--bg-surface); border-color: var(--border-strong);"
+  >
+    <div class="flex items-center gap-3 border-b px-4 py-3.5" style="border-color: var(--border-subtle);">
+      <svg class="h-4 w-4 shrink-0" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+      </svg>
+      <input
+        id="search-input"
+        type="text"
+        placeholder="搜索文章标题、摘要、标签或正文关键词..."
+        autocomplete="off"
+        class="w-full bg-transparent text-sm outline-none"
+        style="color: var(--text-primary);"
+      />
+      <button
+        type="button"
+        id="search-close"
+        class="rounded-md border px-2 py-0.5 text-xs cursor-pointer"
+        style="border-color: var(--border-subtle); color: var(--text-muted);"
+      >
+        ESC
+      </button>
+    </div>
+
+    <div id="search-results" class="max-h-[55vh] overflow-y-auto p-2.5 text-sm"></div>
+
+    <div
+      class="flex items-center justify-between border-t px-4 py-2 text-[11px]"
+      style="border-color: var(--border-subtle); color: var(--text-muted); background-color: var(--bg-surface-muted);"
+    >
+      <span>支持中英文标题与正文全文匹配</span>
+      <span>↑↓ 选择 · Enter 打开 · Esc 关闭</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  interface SearchItem {
+    title: string;
+    description: string;
+    category: string;
+    categoryTitle: string;
+    dateText: string;
+    readingMinutes: number;
+    tags: string[];
+    url: string;
+    headings: string[];
+    body: string;
+  }
+
+  const modal = document.getElementById("search-modal");
+  const input = document.getElementById("search-input") as HTMLInputElement | null;
+  const resultsEl = document.getElementById("search-results");
+  const closeBtn = document.getElementById("search-close");
+  const indexUrl = modal?.dataset.indexUrl ?? "/search-index.json";
+
+  let cache: SearchItem[] | null = null;
+  let activeIndex = 0;
+  let currentMatches: SearchItem[] = [];
+
+  async function ensureIndex(): Promise<SearchItem[]> {
+    if (cache) return cache;
+    const res = await fetch(indexUrl);
+    cache = (await res.json()) as SearchItem[];
+    return cache;
+  }
+
+  function escapeHtml(text: string): string {
+    return text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function renderResults(items: SearchItem[], query: string) {
+    if (!resultsEl) return;
+    currentMatches = items;
+    activeIndex = 0;
+
+    if (items.length === 0) {
+      resultsEl.innerHTML = `<div class="px-3 py-8 text-center text-xs" style="color: var(--text-muted);">未找到与 “${escapeHtml(query)}” 相关的文章</div>`;
+      return;
+    }
+
+    resultsEl.innerHTML = items
+      .slice(0, 12)
+      .map(
+        (item, idx) => `
+          <a
+            href="${item.url}"
+            data-search-idx="${idx}"
+            class="search-item block rounded-xl px-3.5 py-3 transition-colors"
+            style="${idx === 0 ? "background-color: var(--accent-soft);" : ""}"
+          >
+            <div class="flex flex-wrap items-center gap-2 text-xs" style="color: var(--text-muted);">
+              <span class="rounded-full px-2 py-0.5 text-[11px] font-medium" style="background-color: var(--bg-surface-muted); color: var(--accent);">${escapeHtml(item.categoryTitle)}</span>
+              <span>${escapeHtml(item.dateText)}</span>
+              <span>· ${item.readingMinutes} 分钟</span>
+            </div>
+            <div class="mt-1 font-semibold" style="color: var(--text-primary);">${escapeHtml(item.title)}</div>
+            ${item.description ? `<p class="mt-0.5 line-clamp-1 text-xs" style="color: var(--text-secondary);">${escapeHtml(item.description)}</p>` : ""}
+          </a>
+        `,
+      )
+      .join("");
+  }
+
+  function updateHighlight() {
+    const links = resultsEl?.querySelectorAll<HTMLAnchorElement>(".search-item");
+    links?.forEach((el, idx) => {
+      el.style.backgroundColor = idx === activeIndex ? "var(--accent-soft)" : "";
+      if (idx === activeIndex) {
+        el.scrollIntoView({ block: "nearest" });
+      }
+    });
+  }
+
+  async function runSearch(query: string) {
+    const data = await ensureIndex();
+    const q = query.trim().toLowerCase();
+    if (!q) {
+      renderResults(data.slice(0, 8), "");
+      return;
+    }
+    const tokens = q.split(/\s+/).filter(Boolean);
+    const scored = data
+      .map((item) => {
+        const title = item.title.toLowerCase();
+        const desc = item.description.toLowerCase();
+        const cat = item.categoryTitle.toLowerCase();
+        const tags = item.tags.join(" ").toLowerCase();
+        const headings = item.headings.join(" ").toLowerCase();
+        const body = item.body.toLowerCase();
+        const combined = `${title} ${desc} ${cat} ${tags} ${headings} ${body}`;
+        if (!tokens.every((t) => combined.includes(t))) return null;
+
+        let score = 0;
+        for (const t of tokens) {
+          if (title.includes(t)) score += 10;
+          if (cat.includes(t) || tags.includes(t)) score += 6;
+          if (desc.includes(t) || headings.includes(t)) score += 4;
+          if (body.includes(t)) score += 1;
+        }
+        return { item, score };
+      })
+      .filter((entry): entry is { item: SearchItem; score: number } => entry !== null)
+      .sort((a, b) => b.score - a.score)
+      .map((entry) => entry.item);
+
+    renderResults(scored, query);
+  }
+
+  function openModal() {
+    if (!modal || !input) return;
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+    input.value = "";
+    runSearch("");
+    requestAnimationFrame(() => input.focus());
+  }
+
+  function closeModal() {
+    if (!modal) return;
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+  }
+
+  document.querySelectorAll("[data-open-search]").forEach((btn) => {
+    btn.addEventListener("click", openModal);
+  });
+
+  closeBtn?.addEventListener("click", closeModal);
+  modal?.addEventListener("click", (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  input?.addEventListener("input", (e) => {
+    runSearch((e.target as HTMLInputElement).value);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (modal?.classList.contains("hidden")) openModal();
+      else closeModal();
+      return;
+    }
+    if (!modal || modal.classList.contains("hidden")) return;
+    if (e.key === "Escape") {
+      closeModal();
+    } else if (e.key === "ArrowDown" && currentMatches.length > 0) {
+      e.preventDefault();
+      activeIndex = (activeIndex + 1) % Math.min(currentMatches.length, 12);
+      updateHighlight();
+    } else if (e.key === "ArrowUp" && currentMatches.length > 0) {
+      e.preventDefault();
+      const count = Math.min(currentMatches.length, 12);
+      activeIndex = (activeIndex - 1 + count) % count;
+      updateHighlight();
+    } else if (e.key === "Enter") {
+      const target = resultsEl?.querySelector<HTMLAnchorElement>(`[data-search-idx="${activeIndex}"]`);
+      if (target) {
+        e.preventDefault();
+        window.location.href = target.href;
+      }
+    }
+  });
+</script>

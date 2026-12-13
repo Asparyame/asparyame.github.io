@@ -1,37 +1,52 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import PostCard from "../../components/PostCard.astro";
 import { categories } from "../../lib/categories";
 import { postsInCategory } from "../../lib/posts";
+import { withBase } from "../../lib/urls";
 
 export function getStaticPaths() {
-  return categories.map((category) => ({ params: { category: category.slug }, props: { category } }));
+  return categories.map((category) => ({
+    params: { category: category.slug },
+    props: { category },
+  }));
 }
+
 const { category } = Astro.props;
 const posts = postsInCategory(category.slug);
-const blogUrl = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/blog/`;
 ---
 
-<BaseLayout title={`${category.title} · 博客`}>
+<BaseLayout title={category.title} description={category.description}>
   <section class="space-y-8">
-    <nav aria-label="当前位置" class="flex flex-wrap gap-2 text-sm text-zinc-600">
-      <a href={blogUrl} class="hover:text-black">博客分类</a>
+    <nav aria-label="当前位置" class="flex flex-wrap items-center gap-2 text-xs" style="color: var(--text-muted);">
+      <a href={withBase("")} class="hover:underline">首页</a>
       <span aria-hidden="true">/</span>
-      <span aria-current="page">{category.title}</span>
+      <a href={withBase("blog/")} class="hover:underline">专题分类</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page" style="color: var(--accent);">{category.title}</span>
     </nav>
-    <div>
-      <h1 class="text-3xl font-bold">{category.title}</h1>
-      <p class="mt-3 leading-7 text-zinc-600">{category.description}</p>
-      <p class="mt-2 text-sm text-zinc-500">共 {posts.length} 篇文章</p>
-    </div>
-    <ul class="space-y-4">
+
+    <header class="surface-card rounded-2xl p-6 sm:p-7">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl" style="color: var(--text-primary);">
+          {category.title}
+        </h1>
+        <span
+          class="rounded-full px-3 py-1 text-xs font-medium"
+          style="background-color: var(--accent-soft); color: var(--accent);"
+        >
+          共 {posts.length} 篇文章
+        </span>
+      </div>
+      <p class="mt-3 text-sm leading-7" style="color: var(--text-secondary);">
+        {category.description}
+      </p>
+    </header>
+
+    <div class="grid gap-4">
       {posts.map((post) => (
-        <li>
-          <a href={post.url} class="block rounded-2xl border border-white/40 bg-white/50 p-5 transition hover:bg-white/75">
-            <h2 class="text-xl font-semibold text-zinc-900">{post.frontmatter.title}</h2>
-            {post.frontmatter.description && <p class="mt-2 text-sm leading-6 text-zinc-600">{post.frontmatter.description}</p>}
-          </a>
-        </li>
+        <PostCard post={post} />
       ))}
-    </ul>
+    </div>
   </section>
 </BaseLayout>

@@ -5,13 +5,12 @@ title: Mini-SGLang 解析（1）
 description: 解析 Mini-SGLang 的推理基本流程
 date: 2026-9-7
 ---
-# Mini-SGLang 解析（1）
 
 ## 1. 概述
 
 我接下来会详细分析Mini-SGLang的各个组件以及核心功能。解析流程如下图：
 
-[![Mini-SGLang 学习方向与代码入口概览](/my-blog/images/Mini-SGLang/overview.png)](/my-blog/images/Mini-SGLang/overview.png)
+[![Mini-SGLang 学习方向与代码入口概览](/images/Mini-SGLang/overview.png)](/images/Mini-SGLang/overview.png)
 
 这篇博客将解析 Mini-SGLang 的推理基本流程。其对应的代码在 core.py 以及 engine.py 当中。
 
