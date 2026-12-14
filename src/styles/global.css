@@ -26,6 +26,13 @@
   --bg-glass: rgb(253 252 250 / 0.8);
   --bg-ambient-glow: radial-gradient(ellipse 80% 420px at 50% -40px, rgb(214 118 68 / 0.12), transparent 72%);
   --banner-filter: none;
+  --backdrop-veil: linear-gradient(
+    to bottom,
+    rgb(250 246 240 / 0.34),
+    rgb(248 244 238 / 0.42)
+  );
+  --backdrop-img-filter: blur(11px) saturate(1.08) brightness(1.02);
+  --ribbon-shadow: 0 0 0 1px var(--border-subtle), 0 0 48px -6px rgb(34 26 20 / 0.16);
   --cat-rl-infra: #c25934;
   --cat-inference: #b7791f;
   --cat-agents: #3f7d58;
@@ -58,6 +65,13 @@ html.dark {
   --bg-glass: rgb(29 26 24 / 0.78);
   --bg-ambient-glow: radial-gradient(ellipse 80% 420px at 50% -40px, rgb(224 122 82 / 0.14), transparent 72%);
   --banner-filter: brightness(0.88) contrast(1.04);
+  --backdrop-veil: linear-gradient(
+    to bottom,
+    rgb(18 15 13 / 0.64),
+    rgb(16 14 12 / 0.74)
+  );
+  --backdrop-img-filter: blur(12px) saturate(1.04) brightness(0.76);
+  --ribbon-shadow: 0 0 0 1px var(--border-subtle), 0 0 64px -4px rgb(0 0 0 / 0.6);
   --cat-rl-infra: #e07a52;
   --cat-inference: #e5a94c;
   --cat-agents: #6fb98b;
@@ -87,10 +101,70 @@ html {
 body {
   min-height: 100vh;
   background-color: var(--bg-page);
+  color: var(--text-primary);
+}
+
+/* Frosted ambient illustration backdrop (wide viewports only) */
+.ambient-backdrop {
+  display: none;
+}
+
+.page-ribbon {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  flex-direction: column;
+  background-color: var(--bg-page);
   background-image:
     var(--bg-ambient-glow),
     url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
-  color: var(--text-primary);
+}
+
+@media (min-width: 1140px) {
+  .ambient-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .ambient-backdrop-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 30%;
+    transform: scale(1.06);
+    filter: var(--backdrop-img-filter);
+  }
+
+  .ambient-backdrop-veil {
+    position: absolute;
+    inset: 0;
+    background: var(--backdrop-veil);
+    background-image:
+      var(--backdrop-veil),
+      url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='0.055'/%3E%3C/svg%3E");
+  }
+
+  .page-ribbon {
+    max-width: 68rem;
+    margin-inline: auto;
+    box-shadow: var(--ribbon-shadow);
+  }
+
+  .page-ribbon-wide {
+    max-width: 74rem;
+  }
+}
+
+@media (min-width: 1536px) {
+  .page-ribbon-post {
+    max-width: 90rem;
+  }
 }
 
 .font-editorial {

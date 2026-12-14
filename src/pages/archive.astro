@@ -5,14 +5,14 @@ import { groupPostsByYear, sortedPosts } from "../lib/posts";
 const groups = groupPostsByYear();
 ---
 
-<BaseLayout title="归档" description="按时间线浏览阿斯巴盐的全部博客文章。">
+<BaseLayout title="时间线" description="按时间线浏览阿斯巴盐的全部博客文章。">
   <section class="space-y-8">
     <header class="space-y-2">
       <p class="text-xs font-medium tracking-widest uppercase" style="color: var(--accent);">
-        Archive
+        Timeline
       </p>
       <h1 class="text-3xl font-bold tracking-tight" style="color: var(--text-primary);">
-        时间线归档
+        时间线
       </h1>
       <p class="text-sm leading-6" style="color: var(--text-secondary);">
         共收录 {sortedPosts.length} 篇文章，按发布日期倒序排列。

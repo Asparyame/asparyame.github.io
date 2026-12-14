@@ -3,7 +3,7 @@ import "../styles/global.css";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SearchModal from "../components/SearchModal.astro";
-import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
+import { BACKDROP_PATH, SITE_DESCRIPTION, SITE_TITLE } from "../consts";
 import { withBase } from "../lib/urls";
 
 interface Props {
@@ -34,14 +34,24 @@ const pageTitle = title ? `${title} · ${SITE_TITLE}` : SITE_TITLE;
     </script>
   </head>
 
-  <body class="flex min-h-screen flex-col antialiased">
-    <SiteHeader />
+  <body class="min-h-screen antialiased">
+    <!-- Frosted Xueli ambient backdrop on wide viewports -->
+    <div class="ambient-backdrop" aria-hidden="true">
+      <img src={withBase(BACKDROP_PATH)} alt="" class="ambient-backdrop-img" />
+      <div class="ambient-backdrop-veil"></div>
+    </div>
 
-    <main class:list={["mx-auto w-full flex-1 px-5 py-8 md:px-8 md:py-10", wide ? "max-w-6xl" : "max-w-5xl"]}>
-      <slot />
-    </main>
+    <!-- Centered warm-paper vertical ribbon -->
+    <div class:list={["page-ribbon", wide && "page-ribbon-wide"]}>
+      <SiteHeader />
 
-    <SiteFooter />
+      <main class:list={["mx-auto w-full flex-1 px-5 py-8 md:px-8 md:py-10", wide ? "max-w-6xl" : "max-w-5xl"]}>
+        <slot />
+      </main>
+
+      <SiteFooter />
+    </div>
+
     <SearchModal />
   </body>
 </html>

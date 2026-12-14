@@ -4,7 +4,7 @@ import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SearchModal from "../components/SearchModal.astro";
 import TableOfContents from "../components/TableOfContents.astro";
-import { BANNER_PATH, SITE_DESCRIPTION, SITE_TITLE } from "../consts";
+import { BACKDROP_PATH, BANNER_PATH, SITE_DESCRIPTION, SITE_TITLE } from "../consts";
 import { categories, categoryUrl } from "../lib/categories";
 import { findPostByUrl, getAdjacentPosts } from "../lib/posts";
 import { withBase } from "../lib/urls";
@@ -41,7 +41,7 @@ const hasOutline = headings.filter((h: { depth: number }) => h.depth >= 1 && h.d
     </script>
   </head>
 
-  <body class="flex min-h-screen flex-col antialiased">
+  <body class="min-h-screen antialiased">
     <!-- Reading Progress Bar -->
     <div
       id="reading-progress"
@@ -50,23 +50,30 @@ const hasOutline = headings.filter((h: { depth: number }) => h.depth >= 1 && h.d
       style="background-color: var(--accent);"
     ></div>
 
-    <SiteHeader />
-
-    <!-- Slim Warm Atmospheric Banner Strip -->
-    <div class="relative h-20 w-full overflow-hidden border-b sm:h-24" style="border-color: var(--border-subtle);">
-      <img
-        src={withBase(BANNER_PATH)}
-        alt=""
-        aria-hidden="true"
-        class="h-full w-full object-cover object-[center_26%] opacity-90"
-      />
-      <div
-        class="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-[var(--bg-page)]"
-        aria-hidden="true"
-      ></div>
+    <!-- Frosted Xueli ambient backdrop on wide viewports -->
+    <div class="ambient-backdrop" aria-hidden="true">
+      <img src={withBase(BACKDROP_PATH)} alt="" class="ambient-backdrop-img" />
+      <div class="ambient-backdrop-veil"></div>
     </div>
 
-    <div class="mx-auto w-full max-w-[92rem] flex-1 px-4 pt-6 pb-8 sm:px-6 md:px-8">
+    <div class="page-ribbon page-ribbon-wide page-ribbon-post">
+      <SiteHeader />
+
+      <!-- Slim Warm Atmospheric Banner Strip -->
+      <div class="relative h-20 w-full overflow-hidden border-b sm:h-24" style="border-color: var(--border-subtle);">
+        <img
+          src={withBase(BANNER_PATH)}
+          alt=""
+          aria-hidden="true"
+          class="h-full w-full object-cover object-[center_26%] opacity-90"
+        />
+        <div
+          class="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-[var(--bg-page)]"
+          aria-hidden="true"
+        ></div>
+      </div>
+
+      <div class="mx-auto w-full max-w-[92rem] flex-1 px-4 pt-6 pb-8 sm:px-6 md:px-8">
       <div class:list={["post-layout", { "has-outline": hasOutline }]}>
         <!-- Balancing left gutter on ultra-wide screens so the reading column stays dead-center -->
         {hasOutline && <div class="post-spacer hidden 2xl:block" aria-hidden="true" />}
@@ -210,7 +217,9 @@ const hasOutline = headings.filter((h: { depth: number }) => h.depth >= 1 && h.d
       </div>
     </div>
 
-    <SiteFooter />
+      <SiteFooter />
+    </div>
+
     <SearchModal />
 
     <script>

@@ -8,9 +8,4 @@ export const AUTHOR_BIO =
 export const GITHUB_URL = "https://github.com/Asparyame";
 export const AVATAR_PATH = "images/nanami.jpg";
 export const BANNER_PATH = "images/Xueli_warm_short.jpg";
-
-export const NOW_STATUS = {
-  period: "2026.12",
-  summary: "深挖 veRL + Ray 分布式数据面瓶颈，以及 Megatron-LM 5D 并行通信与显存推导。",
-  tags: ["veRL", "Megatron-Core", "GRPO / DAPO"],
-} as const;
+export const BACKDROP_PATH = "images/Xueli_warm.jpg";

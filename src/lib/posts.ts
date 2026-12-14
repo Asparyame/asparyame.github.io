@@ -145,6 +145,24 @@ export const posts = sortedPosts;
 export const postsInCategory = (slug: string): PostEntry[] =>
   sortedPosts.filter((post) => post.category === slug);
 
+export const ACTIVE_SERIES_WINDOW_DAYS = 7;
+
+export function latestPostInCategory(slug: string): PostEntry | undefined {
+  return postsInCategory(slug)[0];
+}
+
+export function isCategoryRecentlyUpdated(
+  slug: string,
+  days = ACTIVE_SERIES_WINDOW_DAYS,
+  now = new Date(),
+): boolean {
+  const latest = latestPostInCategory(slug);
+  if (!latest) return false;
+  const todayUtcMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const diffDays = (todayUtcMs - latest.date.getTime()) / 86_400_000;
+  return diffDays >= -1 && diffDays <= days;
+}
+
 const totalWords = sortedPosts.reduce((sum, post) => sum + post.wordCount, 0);
 const totalReadingMinutes = sortedPosts.reduce((sum, post) => sum + post.readingMinutes, 0);
 

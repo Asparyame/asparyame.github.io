@@ -5,17 +5,25 @@ import {
   AVATAR_PATH,
   BANNER_PATH,
   GITHUB_URL,
-  NOW_STATUS,
   SITE_TITLE,
 } from "../consts";
-import { categories, categoryUrl, featuredSeriesCategories } from "../lib/categories";
-import { postsInCategory, siteStats, sortedPosts } from "../lib/posts";
+import { categories, categoryColorVar, categoryUrl, featuredSeriesCategories } from "../lib/categories";
+import {
+  ACTIVE_SERIES_WINDOW_DAYS,
+  isCategoryRecentlyUpdated,
+  latestPostInCategory,
+  postsInCategory,
+  siteStats,
+  sortedPosts,
+} from "../lib/posts";
 import { withBase } from "../lib/urls";
 
 const categoryStats = categories.map((cat) => ({
   ...cat,
   count: postsInCategory(cat.slug).length,
 }));
+const latestPost = sortedPosts[0];
+const latestCatColor = latestPost ? categoryColorVar(latestPost.category) : "var(--accent)";
 ---
 
 <BaseLayout>
@@ -23,12 +31,12 @@ const categoryStats = categories.map((cat) => ({
     <!-- Top Warm Bento Portal Mosaic -->
     <section aria-label="个人主页概览" class="grid grid-cols-1 gap-4 lg:grid-cols-12">
       <!-- Primary Hero Illustration Cell (8 cols) -->
-      <div class="surface-card relative flex flex-col justify-between overflow-hidden rounded-3xl lg:col-span-8">
-        <div class="relative h-[230px] w-full overflow-hidden sm:h-[268px]">
+      <div class="surface-card relative flex flex-col overflow-hidden rounded-3xl lg:col-span-8">
+        <div class="relative min-h-[230px] w-full flex-1 overflow-hidden sm:min-h-[272px]">
           <img
             src={withBase(BANNER_PATH)}
             alt="秋日暖阳与溪水插画横幅"
-            class="h-full w-full object-cover object-[center_24%]"
+            class="absolute inset-0 h-full w-full object-cover object-[center_24%]"
             style="filter: var(--banner-filter);"
           />
           <div
@@ -37,14 +45,15 @@ const categoryStats = categories.map((cat) => ({
           ></div>
         </div>
 
-        <div class="relative flex flex-col gap-4 px-5 pt-4 pb-5 sm:flex-row sm:items-end sm:justify-between sm:gap-3 sm:px-6 sm:pb-6">
+        <div class="relative flex flex-col gap-4 px-5 pt-4 pb-5 sm:flex-row sm:items-end sm:justify-between sm:gap-4 sm:px-6 sm:pb-6">
           <div class="flex min-w-0 items-end gap-3.5 sm:gap-4">
             <img
               src={withBase(AVATAR_PATH)}
               alt="阿斯巴盐头像"
-              class="-mt-14 h-20 w-20 shrink-0 rounded-2xl border-4 object-cover object-top shadow-md sm:-mt-16 sm:h-[84px] sm:w-[84px]"
+              class="-mt-11 h-20 w-20 shrink-0 rounded-2xl border-4 object-cover object-top shadow-md sm:-mt-14 sm:h-[84px] sm:w-[84px]"
               style="border-color: var(--bg-surface);"
             />
+
             <div class="min-w-0 space-y-1 pb-0.5">
               <h1
                 class="font-editorial text-2xl font-bold tracking-tight sm:text-[26px]"
@@ -52,32 +61,32 @@ const categoryStats = categories.map((cat) => ({
               >
                 {SITE_TITLE}
               </h1>
-              <p class="text-xs leading-5 sm:text-[13px] sm:leading-6" style="color: var(--text-secondary);">
-                理想伴星光，美梦与明天 · LLM 推理 / RL Infra / Agent
+              <p class="text-xs leading-5 sm:text-sm sm:leading-6" style="color: var(--text-secondary);">
+                理想伴星光，美梦与明天
               </p>
             </div>
           </div>
 
-          <div class="flex shrink-0 flex-wrap items-center gap-1.5 text-xs font-medium sm:flex-nowrap">
+          <div class="flex shrink-0 items-center gap-2 pb-0.5 text-xs font-medium">
             <a
               href={GITHUB_URL}
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-3 py-1.5 transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
               style="border-color: var(--border-subtle); background-color: var(--bg-surface-muted); color: var(--text-primary);"
             >
               GitHub ↗
             </a>
             <a
               href={withBase("about/")}
-              class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-3 py-1.5 transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
               style="border-color: var(--border-subtle); background-color: var(--bg-surface-muted); color: var(--text-primary);"
             >
               关于我
             </a>
             <a
               href={withBase("rss.xml")}
-              class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-3 py-1.5 transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
               style="border-color: var(--border-subtle); background-color: var(--bg-surface-muted); color: var(--text-primary);"
             >
               RSS
@@ -88,46 +97,66 @@ const categoryStats = categories.map((cat) => ({
 
       <!-- Right Bento Column (4 cols) -->
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
-        <!-- Now / Currently Exploring Card -->
-        <div class="surface-card flex flex-col justify-between rounded-3xl p-5">
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <span
-                class="inline-flex items-center gap-2 font-mono text-[11px] font-semibold tracking-wider uppercase"
-                style="color: var(--accent);"
-              >
+        <!-- Latest Published Post Card -->
+        {latestPost && (
+          <a
+            href={latestPost.url}
+            class="surface-card-interactive group flex flex-col justify-between rounded-3xl p-5"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2">
                 <span
-                  class="pulse-dot h-2 w-2 rounded-full"
-                  style="background-color: var(--accent);"
-                  aria-hidden="true"
-                ></span>
-                NOW · 最近在折腾
-              </span>
-              <span class="font-mono text-xs tabular-nums" style="color: var(--text-muted);">
-                {NOW_STATUS.period}
-              </span>
+                  class="inline-flex items-center gap-2 text-xs font-semibold tracking-wide"
+                  style="color: var(--accent);"
+                >
+                  <span
+                    class="pulse-dot h-2 w-2 rounded-full"
+                    style="background-color: var(--accent);"
+                    aria-hidden="true"
+                  ></span>
+                  最新发布
+                </span>
+                <time
+                  datetime={latestPost.dateText}
+                  class="font-mono text-xs tabular-nums"
+                  style="color: var(--text-muted);"
+                >
+                  {latestPost.dateText}
+                </time>
+              </div>
+
+              <h2
+                class="mt-3 line-clamp-2 text-sm font-semibold leading-snug transition-colors group-hover:text-[var(--accent)] sm:text-[15px]"
+                style="color: var(--text-primary);"
+              >
+                {latestPost.title}
+              </h2>
+
+              {latestPost.description && (
+                <p class="mt-1.5 line-clamp-2 text-xs leading-5" style="color: var(--text-secondary);">
+                  {latestPost.description}
+                </p>
+              )}
             </div>
 
-            <p class="mt-3 text-sm leading-6" style="color: var(--text-body);">
-              {NOW_STATUS.summary}
-            </p>
-          </div>
-
-          <div class="mt-4 flex flex-wrap gap-1.5">
-            {NOW_STATUS.tags.map((tag, idx) => (
+            <div class="mt-4 flex items-center justify-between gap-2 text-xs">
               <span
-                class="rounded-md px-2 py-0.5 font-mono text-[11px]"
-                style={
-                  idx === 0
-                    ? "background-color: var(--accent-soft); color: var(--accent);"
-                    : "background-color: var(--bg-surface-muted); color: var(--text-secondary);"
-                }
+                class="cat-badge inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium"
+                style={`--badge-color: ${latestCatColor};`}
               >
-                #{tag}
+                <span
+                  class="h-1.5 w-1.5 rounded-full"
+                  style={`background-color: ${latestCatColor};`}
+                  aria-hidden="true"
+                ></span>
+                {latestPost.categoryTitle}
               </span>
-            ))}
-          </div>
-        </div>
+              <span class="font-mono text-[11px] tabular-nums" style="color: var(--text-muted);">
+                约 {latestPost.readingMinutes} 分钟
+              </span>
+            </div>
+          </a>
+        )}
 
         <!-- Writing Stats & Distribution Card -->
         <div class="surface-card flex flex-col justify-between rounded-3xl p-5">
@@ -200,14 +229,9 @@ const categoryStats = categories.map((cat) => ({
     <!-- Featured Series Strip -->
     <section aria-label="精选专栏系列" class="space-y-3.5">
       <div class="flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <h2 class="text-sm font-semibold tracking-wide" style="color: var(--text-primary);">
-            精选专栏系列
-          </h2>
-          <span class="hidden text-xs sm:inline" style="color: var(--text-muted);">
-            按主题系统化阅读
-          </span>
-        </div>
+        <h2 class="text-sm font-semibold tracking-wide" style="color: var(--text-primary);">
+          精选专栏系列
+        </h2>
         <a
           href={withBase("blog/")}
           class="text-xs font-medium transition-colors hover:text-[var(--accent)]"
@@ -220,44 +244,47 @@ const categoryStats = categories.map((cat) => ({
       <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         {featuredSeriesCategories.map((cat) => {
           const count = postsInCategory(cat.slug).length;
+          const latest = latestPostInCategory(cat.slug);
+          const isUpdating = isCategoryRecentlyUpdated(cat.slug);
           return (
             <a
               href={categoryUrl(cat.slug)}
-              class="surface-card-interactive group flex flex-col justify-between rounded-2xl p-4"
+              class="surface-card-interactive group flex flex-col rounded-2xl p-4"
               style={`border-top: 3px solid ${cat.colorVar};`}
             >
-              <div>
-                <div class="flex items-center justify-between gap-2">
+              <div class="flex min-h-[22px] items-center justify-between gap-2">
+                <span class="font-mono text-xs tabular-nums" style="color: var(--text-muted);">
+                  {count} 篇
+                </span>
+                {latest && (
                   <span
-                    class="cat-badge rounded-full px-2 py-0.5 text-[11px] font-medium"
+                    data-updating-badge
+                    data-latest-date={latest.dateText}
+                    data-window-days={ACTIVE_SERIES_WINDOW_DAYS}
+                    hidden={!isUpdating}
+                    class="cat-badge inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium"
                     style={`--badge-color: ${cat.colorVar};`}
                   >
-                    {cat.seriesBadge}
+                    <span
+                      class="pulse-dot h-1.5 w-1.5 rounded-full"
+                      style={`background-color: ${cat.colorVar};`}
+                      aria-hidden="true"
+                    ></span>
+                    更新中
                   </span>
-                  <span class="font-mono text-xs tabular-nums" style="color: var(--text-muted);">
-                    {count} 篇
-                  </span>
-                </div>
-
-                <h3
-                  class="mt-2.5 text-sm font-semibold leading-snug transition-colors group-hover:text-[var(--accent)]"
-                  style="color: var(--text-primary);"
-                >
-                  {cat.seriesTitle}
-                </h3>
-
-                <p class="mt-1.5 line-clamp-2 text-xs leading-5" style="color: var(--text-secondary);">
-                  {cat.seriesSummary}
-                </p>
+                )}
               </div>
 
-              <div
-                class="mt-3.5 flex items-center justify-between border-t pt-2.5 text-xs font-medium"
-                style={`border-color: var(--border-subtle); color: ${cat.colorVar};`}
+              <h3
+                class="mt-2.5 text-sm font-semibold leading-snug transition-colors group-hover:text-[var(--accent)]"
+                style="color: var(--text-primary);"
               >
-                <span>进入专栏</span>
-                <span class="transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
-              </div>
+                {cat.seriesTitle}
+              </h3>
+
+              <p class="mt-1.5 line-clamp-2 text-xs leading-5" style="color: var(--text-secondary);">
+                {cat.seriesSummary}
+              </p>
             </a>
           );
         })}
@@ -299,7 +326,7 @@ const categoryStats = categories.map((cat) => ({
           class="text-xs font-medium transition-colors hover:text-[var(--accent)] hover:underline"
           style="color: var(--text-muted);"
         >
-          时间线归档 →
+          时间线 →
         </a>
       </div>
 
@@ -335,6 +362,9 @@ const categoryStats = categories.map((cat) => ({
   .filter-pill-active .filter-dot {
     background-color: #ffffff !important;
   }
+  [data-updating-badge][hidden] {
+    display: none;
+  }
 </style>
 
 <script>
@@ -354,5 +384,20 @@ const categoryStats = categories.map((cat) => ({
         card.classList.toggle("hidden", !match);
       });
     });
+  });
+
+  // Keep "更新中" badges accurate relative to visitor's current date even between deploys
+  const now = new Date();
+  const todayUtcMs = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  document.querySelectorAll<HTMLElement>("[data-updating-badge]").forEach((badge) => {
+    const raw = badge.dataset.latestDate;
+    const windowDays = Number(badge.dataset.windowDays ?? "7");
+    if (!raw) return;
+    const match = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (!match) return;
+    const postUtcMs = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    const diffDays = (todayUtcMs - postUtcMs) / 86_400_000;
+    const active = diffDays >= -1 && diffDays <= windowDays;
+    badge.hidden = !active;
   });
 </script>
